@@ -1,0 +1,69 @@
+# AGENTS.md — Temp-Uploader
+
+## Build command
+
+```
+JAVA_HOME=/home/xphinx/.jdks/jbr-21.0.11 ANDROID_HOME=~/Android/Sdk ./gradlew assembleRelease
+```
+
+Always set `JAVA_HOME` and `ANDROID_HOME` explicitly — the Gradle wrapper won't find them otherwise. Use `--console=plain` for progressive output.
+
+## Signing
+
+Release builds use the debug keystore at `~/.android/debug.keystore` (password: `android`, alias: `androiddebugkey`). No production signing is configured.
+
+## Tech stack (locked)
+
+| Component | Version |
+|---|---|
+| Gradle | 9.4.1 |
+| AGP | 9.2.1 |
+| Kotlin | 2.2.10 |
+| KSP | 2.3.5 |
+| compose-bom | 2025.02.00 |
+| material3 | 1.5.0-alpha26 |
+| Hilt | 2.59.1 |
+| Room | 2.7.0 |
+| Ktor | 3.0.3 |
+| compileSdk | 37 |
+| targetSdk | 36 |
+| minSdk | 26 |
+
+Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 9.x and Hilt 2.59+.
+
+## Architecture: MVI
+
+- **Events**: sealed interfaces (`HomeEvent`, `HistoryEvent`)
+- **UiState**: immutable data classes in `*UiState.kt`
+- **ViewModel**: `StateFlow<UiState>`, events via `onEvent()`, state via `_state.update {}`
+- **Screens**: collect with `collectAsStateWithLifecycle()`, dispatch events to ViewModel
+
+## Key packages
+
+| Path | Purpose |
+|---|---|
+| `di/NetworkModule.kt` | Ktor client, Room DB, uploader map (Hilt) |
+| `data/remote/*Uploader.kt` | 6 upload service implementations |
+| `data/local/AppDatabase.kt` | Room DB v2 (migration 1→2 for mimeType) |
+| `domain/model/Host.kt` | 6-host enum: GOFILE, BUZZHEAVIER, CATBOX, TMPFILES, WAIFUVAULT, TEMPSH |
+| `presentation/ui/components/AppNavigation.kt` | Floating toolbar nav + animated transitions |
+| `presentation/ui/theme/Theme.kt` | `MaterialExpressiveTheme` + `MotionScheme.expressive()` |
+
+## Gotchas
+
+- **No tests exist.** Zero unit or instrumented tests.
+- **Full file read into memory**: `FileUtils.readFileBytes()` loads entire file as `ByteArray`. Large files can OOM.
+- **Sequential multi-host upload**: Uploads iterate one host at a time, not parallel.
+- **Ktor `expectSuccess = false`**: HTTP errors don't throw; each uploader must check response manually.
+- **AGP 9.x quirks**: No `kotlinOptions` block (removed), `kotlin-android` plugin conflicts with `compose-compiler` — only use `compose-compiler` plugin.
+- **Hilt 2.59+ required** for AGP 9.x support. 2.53.x will crash with "Android BaseExtension not found."
+- **Experimental M3 APIs**: `HorizontalFloatingToolbar`, `ShortNavigationBarItem` are alpha — may break on Compose updates.
+- **No `README.md`** in project root.
+
+## Coding conventions
+
+- MVI: UiState in ViewModel, `collectAsStateWithLifecycle`, LazyColumn keys
+- Material Expressive: `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `ElevatedCard`, `FilledTonalButton`
+- Nunito font via Google Fonts provider (see `Type.kt`, `font_certs.xml`)
+- String routes for navigation (not `@Serializable` data objects — they break `NavDestination.route` comparison)
+- Floating toolbar nav placed in content area (not Scaffold `bottomBar` slot) to avoid container background

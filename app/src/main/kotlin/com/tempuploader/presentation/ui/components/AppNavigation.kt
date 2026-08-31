@@ -1,0 +1,363 @@
+package com.tempuploader.presentation.ui.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationItemIconPosition
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.tempuploader.presentation.ui.history.HistoryScreen
+import com.tempuploader.presentation.ui.home.HomeScreen
+
+sealed class Screen(
+    val route: String,
+    val label: String,
+    val title: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+) {
+    data object Home : Screen(
+        route = "home",
+        label = "Upload",
+        title = "Temp-Uploader",
+        selectedIcon = Icons.Filled.CloudUpload,
+        unselectedIcon = Icons.Outlined.CloudUpload
+    )
+
+    data object History : Screen(
+        route = "history",
+        label = "History",
+        title = "Upload History",
+        selectedIcon = Icons.Filled.History,
+        unselectedIcon = Icons.Outlined.History
+    )
+}
+
+val navItems = listOf(Screen.Home, Screen.History)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var activeTabRoute by remember { mutableStateOf(Screen.Home.route) }
+    LaunchedEffect(currentDestination) {
+        navItems.find { item ->
+            currentDestination?.hierarchy?.any { it.route == item.route } == true
+        }?.let {
+            activeTabRoute = it.route
+        }
+    }
+
+    val currentTitle = navItems.find { it.route == activeTabRoute }?.title ?: "Temp-Uploader"
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0)
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = Screen.Home.route,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                enterTransition = {
+                    val initialRoute = initialState.destination.route
+                    val targetRoute = targetState.destination.route
+
+                    val animationSpec = spring<IntOffset>(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+
+                    val initialIndex = navItems.indexOfFirst { it.route == initialRoute }
+                    val targetIndex = navItems.indexOfFirst { it.route == targetRoute }
+
+                    if (targetIndex > initialIndex && initialIndex != -1) {
+                        slideInHorizontally(
+                            initialOffsetX = { it },
+                            animationSpec = animationSpec
+                        ) + fadeIn()
+                    } else {
+                        slideInHorizontally(
+                            initialOffsetX = { -it },
+                            animationSpec = animationSpec
+                        ) + fadeIn()
+                    }
+                },
+                exitTransition = {
+                    val initialRoute = initialState.destination.route
+                    val targetRoute = targetState.destination.route
+
+                    val animationSpec = spring<IntOffset>(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+
+                    val initialIndex = navItems.indexOfFirst { it.route == initialRoute }
+                    val targetIndex = navItems.indexOfFirst { it.route == targetRoute }
+
+                    if (targetIndex > initialIndex) {
+                        slideOutHorizontally(
+                            targetOffsetX = { -it / 3 },
+                            animationSpec = animationSpec
+                        ) + fadeOut()
+                    } else {
+                        slideOutHorizontally(
+                            targetOffsetX = { it / 3 },
+                            animationSpec = animationSpec
+                        ) + fadeOut()
+                    }
+                },
+                popEnterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { -it / 3 },
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeIn()
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { it },
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeOut()
+                }
+            ) {
+                composable(Screen.Home.route) {
+                    HomeScreen(snackbarHostState = snackbarHostState)
+                }
+                composable(Screen.History.route) {
+                    HistoryScreen(snackbarHostState = snackbarHostState)
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                            Color.Transparent
+                        )
+                    )
+                )
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .height(64.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            AnimatedContent(
+                targetState = currentTitle,
+                transitionSpec = {
+                    (fadeIn() + scaleIn(initialScale = 0.92f))
+                        .togetherWith(fadeOut() + scaleOut(targetScale = 0.92f))
+                },
+                label = "HeaderTitleAnimation"
+            ) { title ->
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 120.dp),
+            snackbar = { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    dismissActionContentColor = MaterialTheme.colorScheme.inverseOnSurface
+                )
+            }
+        )
+
+        AnimatedVisibility(
+            visible = true,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(initialOffsetY = { it }) + expandVertically(expandFrom = Alignment.Top),
+            exit = slideOutVertically(targetOffsetY = { it }) + shrinkVertically(shrinkTowards = Alignment.Top)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 36.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    modifier = Modifier
+                        .animateContentSize()
+                        .height(68.dp),
+                    shape = RoundedCornerShape(100),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                        toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                ) {
+                    navItems.forEach { screen ->
+                        val selected = activeTabRoute == screen.route
+                        ShortNavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                if (currentDestination?.route != screen.route) {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            icon = {
+                                val extraHeight by animateDpAsState(
+                                    targetValue = if (selected) 16.dp else 0.dp,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioLowBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    ),
+                                    label = "indicatorHeight"
+                                )
+                                Box(
+                                    modifier = Modifier.height(26.dp + extraHeight),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
+                                        contentDescription = screen.label,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                }
+                            },
+                            label = {
+                                AnimatedVisibility(
+                                    visible = selected,
+                                    enter = fadeIn() + slideInHorizontally(
+                                        initialOffsetX = { -15 },
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioLowBouncy,
+                                            stiffness = Spring.StiffnessLow
+                                        )
+                                    ) + expandHorizontally(expandFrom = Alignment.Start),
+                                    exit = fadeOut() + slideOutHorizontally(
+                                        targetOffsetX = { -15 }) + shrinkHorizontally(
+                                        shrinkTowards = Alignment.Start
+                                    )
+                                ) {
+                                    Text(
+                                        text = screen.label,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(start = 2.dp, end = 4.dp)
+                                    )
+                                }
+                            },
+                            iconPosition = NavigationItemIconPosition.Start,
+                            colors = ShortNavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onPrimary,
+                                selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                unselectedTextColor = Color.Transparent
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .fillMaxHeight()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
