@@ -23,6 +23,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,8 +34,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.CloudUpload
@@ -48,16 +53,12 @@ import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tempuploader.presentation.ui.history.HistoryScreen
 import com.tempuploader.presentation.ui.home.HomeScreen
+import kotlinx.coroutines.delay
 
 sealed class Screen(
     val route: String,
@@ -110,9 +112,17 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
-    val snackbarHostState = remember { SnackbarHostState() }
 
     var activeTabRoute by remember { mutableStateOf(Screen.Home.route) }
+    var broadcastMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(broadcastMessage) {
+        if (broadcastMessage != null) {
+            delay(1000)
+            broadcastMessage = null
+        }
+    }
+
     LaunchedEffect(currentDestination) {
         navItems.find { item ->
             currentDestination?.hierarchy?.any { it.route == item.route } == true
@@ -122,6 +132,8 @@ fun AppNavigation() {
     }
 
     val currentTitle = navItems.find { it.route == activeTabRoute }?.title ?: "Temp-Uploader"
+
+    val onShowBroadcast: (String) -> Unit = { message -> broadcastMessage = message }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -202,10 +214,10 @@ fun AppNavigation() {
                 }
             ) {
                 composable(Screen.Home.route) {
-                    HomeScreen(snackbarHostState = snackbarHostState)
+                    HomeScreen(onShowBroadcast = onShowBroadcast)
                 }
                 composable(Screen.History.route) {
-                    HistoryScreen(snackbarHostState = snackbarHostState)
+                    HistoryScreen(onShowBroadcast = onShowBroadcast)
                 }
             }
         }
@@ -245,20 +257,13 @@ fun AppNavigation() {
             }
         }
 
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 120.dp),
-            snackbar = { data ->
-                Snackbar(
-                    snackbarData = data,
-                    shape = RoundedCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.inverseSurface,
-                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                    dismissActionContentColor = MaterialTheme.colorScheme.inverseOnSurface
-                )
-            }
+        val broadcastAlpha by animateFloatAsState(
+            targetValue = if (broadcastMessage != null) 1f else 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessHigh
+            ),
+            label = "broadcastAlpha"
         )
 
         AnimatedVisibility(
@@ -357,6 +362,39 @@ fun AppNavigation() {
                         )
                     }
                 }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 38.dp)
+                .wrapContentWidth()
+                .height(64.dp)
+                .alpha(broadcastAlpha)
+                .background(
+                    MaterialTheme.colorScheme.primaryContainer,
+                    RoundedCornerShape(100)
+                )
+                .padding(horizontal = 58.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Spacer(modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    text = broadcastMessage ?: "",
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
             }
         }
     }

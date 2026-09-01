@@ -58,7 +58,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -89,7 +88,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    onShowBroadcast: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val clipboardManager = LocalClipboardManager.current
@@ -148,15 +147,11 @@ fun HomeScreen(
                         uploads = state.completedUploads,
                         onCopyUrl = { url ->
                             clipboardManager.setText(AnnotatedString(url))
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Link copied!")
-                            }
+                            onShowBroadcast("Copied")
                         },
                         onCopyAll = { urls ->
                             clipboardManager.setText(AnnotatedString(urls.joinToString("\n")))
-                            scope.launch {
-                                snackbarHostState.showSnackbar("All links copied!")
-                            }
+                            onShowBroadcast("Copied All")
                         }
                     )
                 }
@@ -584,7 +579,7 @@ private fun AnimatedCopyButton(
 
     LaunchedEffect(copied) {
         if (copied) {
-            delay(1200)
+            delay(1000)
             copied = false
         }
     }
@@ -635,7 +630,7 @@ private fun AnimatedCopyIconButton(onClick: () -> Unit) {
 
     LaunchedEffect(copied) {
         if (copied) {
-            delay(1200)
+            delay(1000)
             copied = false
         }
     }
