@@ -5,8 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -115,9 +114,11 @@ fun AppNavigation() {
 
     var activeTabRoute by remember { mutableStateOf(Screen.Home.route) }
     var broadcastMessage by remember { mutableStateOf<String?>(null) }
+    var displayedMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(broadcastMessage) {
         if (broadcastMessage != null) {
+            displayedMessage = broadcastMessage!!
             delay(1000)
             broadcastMessage = null
         }
@@ -257,15 +258,6 @@ fun AppNavigation() {
             }
         }
 
-        val broadcastAlpha by animateFloatAsState(
-            targetValue = if (broadcastMessage != null) 1f else 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessHigh
-            ),
-            label = "broadcastAlpha"
-        )
-
         AnimatedVisibility(
             visible = true,
             modifier = Modifier.align(Alignment.BottomCenter),
@@ -365,36 +357,42 @@ fun AppNavigation() {
             }
         }
 
-        Box(
+        AnimatedVisibility(
+            visible = broadcastMessage != null,
+            enter = fadeIn(tween(150)),
+            exit = fadeOut(tween(150)),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 38.dp)
-                .wrapContentWidth()
-                .height(64.dp)
-                .alpha(broadcastAlpha)
-                .background(
-                    MaterialTheme.colorScheme.primaryContainer,
-                    RoundedCornerShape(100)
-                )
-                .padding(horizontal = 58.dp),
-            contentAlignment = Alignment.Center
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .height(64.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        RoundedCornerShape(100)
+                    )
+                    .padding(horizontal = 58.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text(
-                    text = broadcastMessage ?: "",
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Spacer(modifier = Modifier.padding(start = 8.dp))
+                    Text(
+                        text = displayedMessage,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
             }
         }
     }
