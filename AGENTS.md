@@ -45,9 +45,10 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 | `di/NetworkModule.kt` | Ktor client, Room DB, uploader map (Hilt) |
 | `data/remote/*Uploader.kt` | 6 upload service implementations |
 | `data/local/AppDatabase.kt` | Room DB v2 (migration 1→2 for mimeType) |
+| `data/preferences/ThemePreferences.kt` | Theme preferences (ThemeMode, dynamicColor) via DataStore |
 | `domain/model/Host.kt` | 6-host enum: GOFILE, BUZZHEAVIER, CATBOX, TMPFILES, WAIFUVAULT, TEMPSH |
 | `presentation/ui/components/AppNavigation.kt` | Floating toolbar nav + animated transitions + broadcast pill overlay |
-| `presentation/ui/settings/SettingsScreen.kt` | Settings screen with Privacy and About sections |
+| `presentation/ui/settings/SettingsScreen.kt` | Settings screen with Appearance section (theme, dynamic color) |
 | `presentation/ui/theme/Theme.kt` | `MaterialExpressiveTheme` + `MotionScheme.expressive()` |
 
 ## Gotchas
@@ -70,3 +71,9 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 - Nunito font via Google Fonts provider (see `Type.kt`, `font_certs.xml`)
 - String routes for navigation (not `@Serializable` data objects — they break `NavDestination.route` comparison)
 - Floating toolbar nav placed in content area (not Scaffold `bottomBar` slot) to avoid container background
+
+## Commit policy
+
+- **NEVER commit unless the user explicitly says "okay" or "commit"**
+- Always wait for user confirmation before running `git commit`
+- User will say "okay now commit" or similar when ready

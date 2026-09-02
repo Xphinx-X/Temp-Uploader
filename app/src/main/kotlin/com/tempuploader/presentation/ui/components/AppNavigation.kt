@@ -21,6 +21,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,8 +36,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.History
@@ -63,6 +66,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -79,6 +83,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tempuploader.presentation.ui.history.HistoryScreen
 import com.tempuploader.presentation.ui.home.HomeScreen
+import com.tempuploader.presentation.ui.settings.AppearanceScreen
 import com.tempuploader.presentation.ui.settings.SettingsScreen
 import kotlinx.coroutines.delay
 
@@ -136,14 +141,25 @@ fun AppNavigation() {
     }
 
     LaunchedEffect(currentDestination) {
-        navItems.find { item ->
-            currentDestination?.hierarchy?.any { it.route == item.route } == true
-        }?.let {
-            activeTabRoute = it.route
+        val currentRoute = currentDestination?.route
+        when {
+            currentRoute == "settings/appearance" -> {
+                activeTabRoute = Screen.Settings.route
+            }
+            else -> {
+                navItems.find { item ->
+                    currentDestination?.hierarchy?.any { it.route == item.route } == true
+                }?.let {
+                    activeTabRoute = it.route
+                }
+            }
         }
     }
 
-    val currentTitle = navItems.find { it.route == activeTabRoute }?.title ?: "Temp-Uploader"
+    val currentTitle = when {
+        currentDestination?.route == "settings/appearance" -> "Appearance"
+        else -> navItems.find { it.route == activeTabRoute }?.title ?: "Temp-Uploader"
+    }
 
     val onShowBroadcast: (String) -> Unit = { message -> broadcastMessage = message }
 
@@ -232,7 +248,14 @@ fun AppNavigation() {
                     HistoryScreen(onShowBroadcast = onShowBroadcast)
                 }
                 composable(Screen.Settings.route) {
-                    SettingsScreen()
+                    SettingsScreen(
+                        onNavigateToAppearance = {
+                            navController.navigate("settings/appearance")
+                        }
+                    )
+                }
+                composable("settings/appearance") {
+                    AppearanceScreen()
                 }
             }
         }
@@ -268,6 +291,40 @@ fun AppNavigation() {
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     maxLines = 1
+                )
+            }
+        }
+
+        // Back button for sub-pages (above gradient)
+        val isSubPage = currentDestination?.route == "settings/appearance"
+        
+        AnimatedVisibility(
+            visible = isSubPage,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 16.dp, top = 16.dp)
+                .windowInsetsPadding(WindowInsets.statusBars),
+            enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) + 
+                    scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) +
+                    slideInHorizontally(initialOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow)),
+            exit = fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) + 
+                   scaleOut(targetScale = 0.92f) +
+                   slideOutHorizontally(targetOffsetX = { -it / 2 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    .clickable(onClick = { navController.popBackStack() })
+                    .padding(8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
