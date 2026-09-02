@@ -46,7 +46,8 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 | `data/remote/*Uploader.kt` | 6 upload service implementations |
 | `data/local/AppDatabase.kt` | Room DB v2 (migration 1→2 for mimeType) |
 | `domain/model/Host.kt` | 6-host enum: GOFILE, BUZZHEAVIER, CATBOX, TMPFILES, WAIFUVAULT, TEMPSH |
-| `presentation/ui/components/AppNavigation.kt` | Floating toolbar nav + animated transitions |
+| `presentation/ui/components/AppNavigation.kt` | Floating toolbar nav + animated transitions + broadcast pill overlay |
+| `presentation/ui/settings/SettingsScreen.kt` | Settings screen with Privacy and About sections |
 | `presentation/ui/theme/Theme.kt` | `MaterialExpressiveTheme` + `MotionScheme.expressive()` |
 
 ## Gotchas
@@ -59,6 +60,8 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 - **Hilt 2.59+ required** for AGP 9.x support. 2.53.x will crash with "Android BaseExtension not found."
 - **Experimental M3 APIs**: `HorizontalFloatingToolbar`, `ShortNavigationBarItem` are alpha — may break on Compose updates.
 - **No `README.md`** in project root.
+- **Broadcast pill**: standalone overlay (outside toolbar Box), `AnimatedVisibility` with `fadeIn(tween(150))`/`fadeOut(tween(150))`, separate `displayedMessage` state persists text during exit animation. `bottom=38.dp`, `height=64.dp`, `padding(horizontal=102.dp)`, `bodyMedium` + `FontWeight.ExtraBold`. Shows for 1 second.
+- **Copy notification "Copied"/"Copied All"** shown via broadcast pill overlay with conditional width.
 
 ## Coding conventions
 
