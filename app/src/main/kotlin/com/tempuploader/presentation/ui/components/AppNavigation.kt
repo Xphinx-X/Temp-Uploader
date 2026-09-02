@@ -40,8 +40,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -77,6 +79,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tempuploader.presentation.ui.history.HistoryScreen
 import com.tempuploader.presentation.ui.home.HomeScreen
+import com.tempuploader.presentation.ui.settings.SettingsScreen
 import kotlinx.coroutines.delay
 
 sealed class Screen(
@@ -101,9 +104,17 @@ sealed class Screen(
         selectedIcon = Icons.Filled.History,
         unselectedIcon = Icons.Outlined.History
     )
+
+    data object Settings : Screen(
+        route = "settings",
+        label = "Settings",
+        title = "Settings",
+        selectedIcon = Icons.Filled.Settings,
+        unselectedIcon = Icons.Outlined.Settings
+    )
 }
 
-val navItems = listOf(Screen.Home, Screen.History)
+val navItems = listOf(Screen.Home, Screen.History, Screen.Settings)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -219,6 +230,9 @@ fun AppNavigation() {
                 }
                 composable(Screen.History.route) {
                     HistoryScreen(onShowBroadcast = onShowBroadcast)
+                }
+                composable(Screen.Settings.route) {
+                    SettingsScreen()
                 }
             }
         }
@@ -373,7 +387,7 @@ fun AppNavigation() {
                         MaterialTheme.colorScheme.primaryContainer,
                         RoundedCornerShape(100)
                     )
-                    .padding(horizontal = 58.dp),
+                    .padding(horizontal = if (displayedMessage == "Copied All") 90.dp else 102.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -389,7 +403,7 @@ fun AppNavigation() {
                     Text(
                         text = displayedMessage,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }

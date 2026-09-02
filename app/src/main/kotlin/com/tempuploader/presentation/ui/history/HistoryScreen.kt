@@ -1,6 +1,15 @@
 package com.tempuploader.presentation.ui.history
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -34,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +61,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tempuploader.domain.model.UploadResult
 import com.tempuploader.util.FileUtils
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -212,17 +225,12 @@ private fun HistoryItem(
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
+                AnimatedCopyIconButton(
                     onClick = { onCopyUrl(upload.url) }
-                ) {
-                    Icon(
-                        Icons.Default.ContentCopy,
-                        contentDescription = "Copy URL",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                )
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
@@ -263,5 +271,55 @@ private fun getFileIcon(fileName: String): ImageVector {
         lowerName.endsWith(".mp3") || lowerName.endsWith(".wav") || lowerName.endsWith(".ogg") ||
                 lowerName.endsWith(".flac") -> Icons.Default.MusicNote
         else -> Icons.Default.CloudUpload
+    }
+}
+
+@Composable
+private fun AnimatedCopyIconButton(onClick: () -> Unit) {
+    var copied by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (copied) 0.7f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "copyIconScale"
+    )
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1000)
+            copied = false
+        }
+    }
+
+    IconButton(
+        onClick = {
+            if (!copied) {
+                onClick()
+                copied = true
+            }
+        },
+        modifier = Modifier.size(48.dp)
+    ) {
+        AnimatedContent(
+            targetState = copied,
+            transitionSpec = {
+                scaleIn(initialScale = 0.5f) + fadeIn() togetherWith scaleOut(targetScale = 0.5f) + fadeOut()
+            },
+            label = "copyIconContent"
+        ) { isCopied ->
+            Icon(
+                imageVector = if (isCopied) Icons.Default.CheckCircle else Icons.Default.ContentCopy,
+                contentDescription = if (isCopied) "Copied!" else "Copy URL",
+                tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+            )
+        }
     }
 }

@@ -6,14 +6,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +25,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +38,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
@@ -44,7 +52,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -72,6 +79,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -223,11 +231,8 @@ private fun FilePickCard(
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
                     }
-                    TextButton(onClick = onPickFile) {
-                        Text(
-                            "Change",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                    FilledTonalButton(onClick = onPickFile) {
+                        Text("Change")
                     }
                 }
             } else {
@@ -676,5 +681,61 @@ private fun getFileIcon(fileName: String): ImageVector {
         lowerName.endsWith(".pdf") || lowerName.endsWith(".txt") || lowerName.endsWith(".doc") ||
                 lowerName.endsWith(".docx") -> Icons.Default.Description
         else -> Icons.Default.CloudUpload
+    }
+}
+
+@Composable
+private fun MorphChangeButton(onClick: () -> Unit) {
+    var isPressed by remember { mutableStateOf(false) }
+
+    val animatedWidth by animateDpAsState(
+        targetValue = if (isPressed) 100.dp else 80.dp,
+        animationSpec = tween(200),
+        label = "widthAnim"
+    )
+
+    val animatedCornerRadius by animateDpAsState(
+        targetValue = if (isPressed) 12.dp else 100.dp,
+        animationSpec = tween(200),
+        label = "cornerRadiusAnim"
+    )
+
+    val containerColor by animateColorAsState(
+        targetValue = if (isPressed) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surface,
+        animationSpec = tween(200),
+        label = "containerColorAnim"
+    )
+
+    val contentColor by animateColorAsState(
+        targetValue = if (isPressed) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onPrimary,
+        animationSpec = tween(200),
+        label = "contentColorAnim"
+    )
+
+    Box(
+        modifier = Modifier
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    isPressed = true
+                    down.consume()
+                    waitForUpOrCancellation()
+                    isPressed = false
+                    onClick()
+                }
+            }
+            .width(animatedWidth)
+            .height(36.dp)
+            .background(containerColor, RoundedCornerShape(animatedCornerRadius))
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Change",
+            color = contentColor,
+            style = MaterialTheme.typography.labelLarge
+        )
     }
 }
