@@ -33,8 +33,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.TextFormat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,8 +47,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -127,8 +132,27 @@ fun AppearanceScreen() {
                         repository.setDynamicColor(enabled)
                     }
                 },
-                icon = Icons.Outlined.Colorize,
-                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                icon = Icons.Outlined.Palette,
+                shape = RoundedCornerShape(8.dp)
+            )
+        }
+        
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+        
+        item {
+            SettingsToggle(
+                title = "Expressive Color Set",
+                description = "Tone down backgrounds and make containers standout",
+                checked = preferences.expressiveColors,
+                onCheckedChange = { enabled ->
+                    coroutineScope.launch {
+                        repository.setExpressiveColors(enabled)
+                    }
+                },
+                icon = Icons.Outlined.Layers,
+                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
             )
         }
     }
@@ -166,7 +190,7 @@ private fun ThemeSelector(
                     modifier = Modifier
                         .size(40.dp)
                         .background(
-                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.primaryContainer,
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -174,7 +198,7 @@ private fun ThemeSelector(
                     Icon(
                         imageVector = Icons.Outlined.DarkMode,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -196,39 +220,71 @@ private fun ThemeSelector(
             )
             
             val selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }
+            val scope = rememberCoroutineScope()
             
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 themeOptions.forEachIndexed { index, (mode, label) ->
                     val isSelected = index == selectedIndex
                     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     val isPressed by interactionSource.collectIsPressedAsState()
-                    val scale by animateFloatAsState(
-                        targetValue = if (isPressed) 0.95f else 1f,
+                    var isTapped by remember { mutableStateOf(false) }
+                    
+                    val animatedWeight by animateFloatAsState(
+                        targetValue = when {
+                            isPressed || isTapped -> 1.4f
+                            isSelected -> 1.2f
+                            else -> 1f
+                        },
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessLow
                         ),
-                        label = "scale"
+                        label = "weight_$index"
+                    )
+                    
+                    val baseR = 20.dp
+                    val smallR = 8.dp
+                    val startR by animateDpAsState(
+                        targetValue = if (isPressed || isTapped) baseR * 0.6f else if (isSelected || index == 0) baseR else smallR,
+                        label = "startR_$index"
+                    )
+                    val endR by animateDpAsState(
+                        targetValue = if (isPressed || isTapped) baseR * 0.6f else if (isSelected || index == themeOptions.size - 1) baseR else smallR,
+                        label = "endR_$index"
                     )
                     
                     Surface(
-                        onClick = { onThemeChange(mode) },
+                        onClick = {
+                            scope.launch {
+                                isTapped = true
+                                kotlinx.coroutines.delay(100)
+                                isTapped = false
+                            }
+                            onThemeChange(mode)
+                        },
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(animatedWeight)
                             .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
+                                scaleX = if (isPressed) 0.95f else 1f
+                                scaleY = if (isPressed) 0.95f else 1f
                             },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(
+                            topStart = startR,
+                            bottomStart = startR,
+                            topEnd = endR,
+                            bottomEnd = endR
+                        ),
                         color = if (isSelected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         interactionSource = interactionSource
                     ) {
                         Row(
-                            modifier = Modifier.padding(vertical = 12.dp),
+                            modifier = Modifier.fillMaxSize(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
@@ -277,7 +333,7 @@ private fun FontSelector(
                     modifier = Modifier
                         .size(40.dp)
                         .background(
-                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.primaryContainer,
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -285,7 +341,7 @@ private fun FontSelector(
                     Icon(
                         imageVector = Icons.Outlined.TextFormat,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -306,39 +362,71 @@ private fun FontSelector(
             )
             
             val selectedIndex = fontOptions.indexOfFirst { it.first == selectedFont }
+            val scope = rememberCoroutineScope()
             
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 fontOptions.forEachIndexed { index, (font, label) ->
                     val isSelected = index == selectedIndex
                     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     val isPressed by interactionSource.collectIsPressedAsState()
-                    val scale by animateFloatAsState(
-                        targetValue = if (isPressed) 0.95f else 1f,
+                    var isTapped by remember { mutableStateOf(false) }
+                    
+                    val animatedWeight by animateFloatAsState(
+                        targetValue = when {
+                            isPressed || isTapped -> 1.4f
+                            isSelected -> 1.2f
+                            else -> 1f
+                        },
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessLow
                         ),
-                        label = "scale"
+                        label = "weight_$index"
+                    )
+                    
+                    val baseR = 20.dp
+                    val smallR = 8.dp
+                    val startR by animateDpAsState(
+                        targetValue = if (isPressed || isTapped) baseR * 0.6f else if (isSelected || index == 0) baseR else smallR,
+                        label = "startR_$index"
+                    )
+                    val endR by animateDpAsState(
+                        targetValue = if (isPressed || isTapped) baseR * 0.6f else if (isSelected || index == fontOptions.size - 1) baseR else smallR,
+                        label = "endR_$index"
                     )
                     
                     Surface(
-                        onClick = { onFontChange(font) },
+                        onClick = {
+                            scope.launch {
+                                isTapped = true
+                                kotlinx.coroutines.delay(100)
+                                isTapped = false
+                            }
+                            onFontChange(font)
+                        },
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(animatedWeight)
                             .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
+                                scaleX = if (isPressed) 0.95f else 1f
+                                scaleY = if (isPressed) 0.95f else 1f
                             },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(
+                            topStart = startR,
+                            bottomStart = startR,
+                            topEnd = endR,
+                            bottomEnd = endR
+                        ),
                         color = if (isSelected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         interactionSource = interactionSource
                     ) {
                         Row(
-                            modifier = Modifier.padding(vertical = 12.dp),
+                            modifier = Modifier.fillMaxSize(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
@@ -409,7 +497,7 @@ private fun SettingsToggle(
                 modifier = Modifier
                     .size(40.dp)
                     .background(
-                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.primaryContainer,
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -417,7 +505,7 @@ private fun SettingsToggle(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(20.dp)
                 )
             }

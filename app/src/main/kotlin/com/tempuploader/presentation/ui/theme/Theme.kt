@@ -11,6 +11,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -157,16 +158,66 @@ private val SystemTypography = Typography(
 fun TempUploaderTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    expressiveColors: Boolean = false,
     fontOption: FontOption = FontOption.NUNITO,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val base = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            if (expressiveColors) {
+                if (darkTheme) {
+                    base.copy(
+                        background = base.surfaceContainerLow,
+                        surface = base.surfaceContainerLow,
+                        surfaceContainer = base.surfaceContainerHigh,
+                        surfaceContainerLow = base.surfaceContainerHigh,
+                        surfaceContainerHigh = base.surfaceContainerHigh,
+                        surfaceContainerHighest = base.surfaceContainerHigh,
+                        surfaceContainerLowest = base.surfaceContainerHigh
+                    )
+                } else {
+                    base.copy(
+                        background = base.surfaceContainerLow,
+                        surface = base.surfaceContainerLow,
+                        surfaceContainer = Color.White,
+                        surfaceContainerLow = Color.White,
+                        surfaceContainerHigh = Color.White,
+                        surfaceContainerHighest = Color.White,
+                        surfaceContainerLowest = Color.White
+                    )
+                }
+            } else base
         }
-        darkTheme -> FallbackDark
-        else -> FallbackLight
+
+        darkTheme -> {
+            if (expressiveColors) {
+                FallbackDark.copy(
+                    background = FallbackDark.surfaceContainerLow,
+                    surface = FallbackDark.surfaceContainerLow,
+                    surfaceContainer = FallbackDark.surfaceContainerHigh,
+                    surfaceContainerLow = FallbackDark.surfaceContainerHigh,
+                    surfaceContainerHigh = FallbackDark.surfaceContainerHigh,
+                    surfaceContainerHighest = FallbackDark.surfaceContainerHigh,
+                    surfaceContainerLowest = FallbackDark.surfaceContainerHigh
+                )
+            } else FallbackDark
+        }
+
+        else -> {
+            if (expressiveColors) {
+                FallbackLight.copy(
+                    background = FallbackLight.surfaceContainerLow,
+                    surface = FallbackLight.surfaceContainerLow,
+                    surfaceContainer = Color.White,
+                    surfaceContainerLow = Color.White,
+                    surfaceContainerHigh = Color.White,
+                    surfaceContainerHighest = Color.White,
+                    surfaceContainerLowest = Color.White
+                )
+            } else FallbackLight
+        }
     }
     
     val typography = when (fontOption) {

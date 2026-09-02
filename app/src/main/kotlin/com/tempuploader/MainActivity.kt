@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
             TempUploaderTheme(
                 darkTheme = darkTheme,
                 dynamicColor = preferences.dynamicColor,
+                expressiveColors = preferences.expressiveColors,
                 fontOption = preferences.fontOption
             ) {
                 AppNavigation()

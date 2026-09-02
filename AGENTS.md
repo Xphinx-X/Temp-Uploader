@@ -45,11 +45,13 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 | `di/NetworkModule.kt` | Ktor client, Room DB, uploader map (Hilt) |
 | `data/remote/*Uploader.kt` | 6 upload service implementations |
 | `data/local/AppDatabase.kt` | Room DB v2 (migration 1→2 for mimeType) |
-| `data/preferences/ThemePreferences.kt` | Theme preferences (ThemeMode, dynamicColor) via DataStore |
+| `data/preferences/ThemePreferences.kt` | Theme preferences (ThemeMode, FontOption, dynamicColor, expressiveColors) via DataStore |
 | `domain/model/Host.kt` | 6-host enum: GOFILE, BUZZHEAVIER, CATBOX, TMPFILES, WAIFUVAULT, TEMPSH |
 | `presentation/ui/components/AppNavigation.kt` | Floating toolbar nav + animated transitions + broadcast pill overlay |
-| `presentation/ui/settings/SettingsScreen.kt` | Settings screen with Appearance section (theme, dynamic color) |
-| `presentation/ui/theme/Theme.kt` | `MaterialExpressiveTheme` + `MotionScheme.expressive()` |
+| `presentation/ui/settings/SettingsScreen.kt` | Settings screen with Categories (Appearance, Providers) |
+| `presentation/ui/settings/AppearanceScreen.kt` | Theme selector, Font selector, Dynamic Color, Expressive Color Set |
+| `presentation/ui/providers/ProvidersScreen.kt` | Expandable cards showing file host details (limits, expiry, etc.) |
+| `presentation/ui/theme/Theme.kt` | `MaterialExpressiveTheme` + `MotionScheme.expressive()` + expressive colors |
 
 ## Gotchas
 

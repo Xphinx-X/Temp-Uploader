@@ -83,6 +83,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tempuploader.presentation.ui.history.HistoryScreen
 import com.tempuploader.presentation.ui.home.HomeScreen
+import com.tempuploader.presentation.ui.providers.ProvidersScreen
 import com.tempuploader.presentation.ui.settings.AppearanceScreen
 import com.tempuploader.presentation.ui.settings.SettingsScreen
 import kotlinx.coroutines.delay
@@ -146,6 +147,9 @@ fun AppNavigation() {
             currentRoute == "settings/appearance" -> {
                 activeTabRoute = Screen.Settings.route
             }
+            currentRoute == "settings/providers" -> {
+                activeTabRoute = Screen.Settings.route
+            }
             else -> {
                 navItems.find { item ->
                     currentDestination?.hierarchy?.any { it.route == item.route } == true
@@ -158,6 +162,7 @@ fun AppNavigation() {
 
     val currentTitle = when {
         currentDestination?.route == "settings/appearance" -> "Appearance"
+        currentDestination?.route == "settings/providers" -> "Providers"
         else -> navItems.find { it.route == activeTabRoute }?.title ?: "Temp-Uploader"
     }
 
@@ -245,17 +250,27 @@ fun AppNavigation() {
                     HomeScreen(onShowBroadcast = onShowBroadcast)
                 }
                 composable(Screen.History.route) {
-                    HistoryScreen(onShowBroadcast = onShowBroadcast)
+                    HistoryScreen(
+                        onShowBroadcast = onShowBroadcast
+                    )
                 }
                 composable(Screen.Settings.route) {
                     SettingsScreen(
                         onNavigateToAppearance = {
                             navController.navigate("settings/appearance")
+                        },
+                        onNavigateToProviders = {
+                            navController.navigate("settings/providers")
                         }
                     )
                 }
                 composable("settings/appearance") {
                     AppearanceScreen()
+                }
+                composable("settings/providers") {
+                    ProvidersScreen(
+                        onBack = { navController.popBackStack() }
+                    )
                 }
             }
         }
@@ -296,7 +311,7 @@ fun AppNavigation() {
         }
 
         // Back button for sub-pages (above gradient)
-        val isSubPage = currentDestination?.route == "settings/appearance"
+        val isSubPage = currentDestination?.route == "settings/appearance" || currentDestination?.route == "settings/providers"
         
         AnimatedVisibility(
             visible = isSubPage,

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,7 +43,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun SettingsScreen(
-    onNavigateToAppearance: () -> Unit
+    onNavigateToAppearance: () -> Unit,
+    onNavigateToProviders: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = Modifier
@@ -63,6 +65,20 @@ fun SettingsScreen(
                 summary = "Theme, Font, and Colors",
                 onClick = onNavigateToAppearance,
                 icon = Icons.Outlined.Palette,
+                shape = RoundedCornerShape(24.dp)
+            )
+        }
+        
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+        
+        item {
+            SettingsActionItem(
+                title = "Providers",
+                summary = "File host details and limits",
+                onClick = onNavigateToProviders,
+                icon = Icons.Outlined.CloudUpload,
                 shape = RoundedCornerShape(24.dp)
             )
         }
@@ -125,7 +141,7 @@ private fun SettingsActionItem(
                 modifier = Modifier
                     .size(40.dp)
                     .background(
-                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.primaryContainer,
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -133,7 +149,7 @@ private fun SettingsActionItem(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(20.dp)
                 )
             }
