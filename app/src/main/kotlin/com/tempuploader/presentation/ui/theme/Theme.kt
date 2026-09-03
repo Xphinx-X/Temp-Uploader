@@ -159,6 +159,7 @@ fun TempUploaderTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     expressiveColors: Boolean = false,
+    amoledMode: Boolean = false,
     fontOption: FontOption = FontOption.NUNITO,
     content: @Composable () -> Unit
 ) {
@@ -166,7 +167,7 @@ fun TempUploaderTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             val base = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            if (expressiveColors) {
+            val withExpressive = if (expressiveColors) {
                 if (darkTheme) {
                     base.copy(
                         background = base.surfaceContainerLow,
@@ -189,10 +190,22 @@ fun TempUploaderTheme(
                     )
                 }
             } else base
+            
+            if (darkTheme && amoledMode) {
+                withExpressive.copy(
+                    background = Color.Black,
+                    surface = Color.Black,
+                    surfaceContainer = Color(0xFF1C1C1C),
+                    surfaceContainerLow = Color(0xFF1C1C1C),
+                    surfaceContainerHigh = Color(0xFF262626),
+                    surfaceContainerHighest = Color(0xFF262626),
+                    surfaceContainerLowest = Color(0xFF1C1C1C)
+                )
+            } else withExpressive
         }
 
         darkTheme -> {
-            if (expressiveColors) {
+            val base = if (expressiveColors) {
                 FallbackDark.copy(
                     background = FallbackDark.surfaceContainerLow,
                     surface = FallbackDark.surfaceContainerLow,
@@ -203,6 +216,18 @@ fun TempUploaderTheme(
                     surfaceContainerLowest = FallbackDark.surfaceContainerHigh
                 )
             } else FallbackDark
+            
+            if (amoledMode) {
+                base.copy(
+                    background = Color.Black,
+                    surface = Color.Black,
+                    surfaceContainer = Color(0xFF1C1C1C),
+                    surfaceContainerLow = Color(0xFF1C1C1C),
+                    surfaceContainerHigh = Color(0xFF262626),
+                    surfaceContainerHighest = Color(0xFF262626),
+                    surfaceContainerLowest = Color(0xFF1C1C1C)
+                )
+            } else base
         }
 
         else -> {

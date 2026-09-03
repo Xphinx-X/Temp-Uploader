@@ -51,11 +51,19 @@ fun ProvidersScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            top = 100.dp,
+            top = 88.dp,
             bottom = 100.dp
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Text(
+                text = "File Hosts",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+            )
+        }
         items(Host.entries) { host ->
             ProviderCard(host = host)
         }
@@ -129,7 +137,7 @@ private fun ProviderCard(host: Host) {
                     Spacer(modifier = Modifier.height(8.dp))
                     ProviderDetailRow(label = "File Expiry", value = host.fileExpiry)
                     Spacer(modifier = Modifier.height(8.dp))
-                    ProviderDetailRow(label = "Downloads", value = host.downloadLimit)
+                    ProviderDetailRow(label = "Monthly Traffic", value = host.downloadLimit)
                     Spacer(modifier = Modifier.height(8.dp))
                     ProviderDetailRow(
                         label = "Authentication",

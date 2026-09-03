@@ -79,3 +79,14 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 - **NEVER commit unless the user explicitly says "okay" or "commit"**
 - Always wait for user confirmation before running `git commit`
 - User will say "okay now commit" or similar when ready
+
+## Known issues & fixes
+
+### Toggle grouping (Appearance settings)
+**Error**: Toggles appear as separate cards instead of one continuous group.
+**Fix**: Follow Zenith's pattern exactly:
+- First item: `RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)`
+- Middle items: `RoundedCornerShape(8.dp)`
+- Last item: `RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)`
+- Use `Spacer(modifier = Modifier.height(4.dp))` between each item
+- Do NOT use `0.dp` corners — the `8dp` corners with `4dp` spacer create the seamless visual effect

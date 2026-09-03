@@ -10,6 +10,7 @@ import com.tempuploader.data.remote.FileUploader
 import com.tempuploader.data.remote.GofileUploader
 import com.tempuploader.data.remote.TempShUploader
 import com.tempuploader.data.remote.TmpfilesUploader
+import com.tempuploader.data.remote.VikingFileUploader
 import com.tempuploader.data.remote.WaifuvaultUploader
 import com.tempuploader.data.repository.UploadRepositoryImpl
 import com.tempuploader.domain.model.Host
@@ -95,13 +96,18 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideVikingFileUploader(client: HttpClient): FileUploader = VikingFileUploader(client)
+
+    @Provides
+    @Singleton
     fun provideUploaders(
         gofile: GofileUploader,
         buzzheavier: BuzzheavierUploader,
         catbox: CatboxUploader,
         tmpfiles: TmpfilesUploader,
         waifuvault: WaifuvaultUploader,
-        tempSh: TempShUploader
+        tempSh: TempShUploader,
+        vikingFile: VikingFileUploader
     ): Map<Host, FileUploader> {
         return mapOf(
             Host.GOFILE to gofile,
@@ -109,7 +115,8 @@ object NetworkModule {
             Host.CATBOX to catbox,
             Host.TMPFILES to tmpfiles,
             Host.WAIFUVAULT to waifuvault,
-            Host.TEMPSH to tempSh
+            Host.TEMPSH to tempSh,
+            Host.VIKINGFILE to vikingFile
         )
     }
 

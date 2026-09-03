@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
                 darkTheme = darkTheme,
                 dynamicColor = preferences.dynamicColor,
                 expressiveColors = preferences.expressiveColors,
+                amoledMode = preferences.amoledMode,
                 fontOption = preferences.fontOption
             ) {
                 AppNavigation()

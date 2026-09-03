@@ -143,6 +143,25 @@ fun AppearanceScreen() {
         
         item {
             SettingsToggle(
+                title = "Amoled Mode",
+                description = "Pure black background for AMOLED screens",
+                checked = preferences.amoledMode,
+                onCheckedChange = { enabled ->
+                    coroutineScope.launch {
+                        repository.setAmoledMode(enabled)
+                    }
+                },
+                icon = Icons.Outlined.DarkMode,
+                shape = RoundedCornerShape(8.dp)
+            )
+        }
+        
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+        
+        item {
+            SettingsToggle(
                 title = "Expressive Color Set",
                 description = "Tone down backgrounds and make containers standout",
                 checked = preferences.expressiveColors,

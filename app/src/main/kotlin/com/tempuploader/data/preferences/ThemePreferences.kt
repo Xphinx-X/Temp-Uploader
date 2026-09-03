@@ -25,6 +25,7 @@ data class ThemePreferences(
     val themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
     val dynamicColor: Boolean = true,
     val expressiveColors: Boolean = false,
+    val amoledMode: Boolean = false,
     val fontOption: FontOption = FontOption.NUNITO
 )
 
@@ -36,6 +37,7 @@ class ThemePreferencesRepository(private val context: Context) {
         val THEME_MODE = intPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val EXPRESSIVE_COLORS = booleanPreferencesKey("expressive_colors")
+        val AMOLED_MODE = booleanPreferencesKey("amoled_mode")
         val FONT_OPTION = intPreferencesKey("font_option")
     }
     
@@ -44,6 +46,7 @@ class ThemePreferencesRepository(private val context: Context) {
             themeMode = ThemeMode.entries[preferences[Keys.THEME_MODE] ?: 0],
             dynamicColor = preferences[Keys.DYNAMIC_COLOR] ?: true,
             expressiveColors = preferences[Keys.EXPRESSIVE_COLORS] ?: false,
+            amoledMode = preferences[Keys.AMOLED_MODE] ?: false,
             fontOption = FontOption.entries[preferences[Keys.FONT_OPTION] ?: 1]
         )
     }
@@ -63,6 +66,12 @@ class ThemePreferencesRepository(private val context: Context) {
     suspend fun setExpressiveColors(enabled: Boolean) {
         context.themeDataStore.edit { preferences ->
             preferences[Keys.EXPRESSIVE_COLORS] = enabled
+        }
+    }
+    
+    suspend fun setAmoledMode(enabled: Boolean) {
+        context.themeDataStore.edit { preferences ->
+            preferences[Keys.AMOLED_MODE] = enabled
         }
     }
     
