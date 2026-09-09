@@ -2,6 +2,12 @@
 
 A fast, anonymous file uploader for Android that supports multiple free file hosting services simultaneously.
 
+## Screenshots
+
+| Home | History | Appearance |
+|:---:|:---:|:---:|
+| ![Home](assets/screenshots/HomePage.jpg) | ![History](assets/screenshots/HistoryPage.jpg) | ![Appearance](assets/screenshots/AppearancePage.jpg) |
+
 ## Features
 
 - **Multi-host upload** — Upload files to multiple services at once
@@ -13,7 +19,7 @@ A fast, anonymous file uploader for Android that supports multiple free file hos
   - WaifuVault
   - Temp.sh
   - VikingFile
-- **Material Expressive UI** — Modern design with Nunito font, animated transitions, and floating navigation
+- **Material Expressive UI** — Modern design, animated transitions, and floating navigation
 - **AMOLED mode** — Pure black background with elevated card surfaces
 - **Dynamic Color** — Android 12+ wallpaper-based theming
 - **Expressive Colors** — Enhanced container contrast for better visibility
@@ -64,10 +70,6 @@ app/src/main/kotlin/com/tempuploader/
         └── theme/      # Material Expressive theme
 ```
 
-## License
-
-This project is open source.
-
 ---
 
-**Note: This Project is Created by the Help/Use of AI.**
+**Note:** This Project is Created by the Help/Use of AI.
