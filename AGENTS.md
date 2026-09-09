@@ -3,7 +3,7 @@
 ## Build command
 
 ```
-JAVA_HOME=/home/xphinx/.jdks/jbr-21.0.11 ANDROID_HOME=~/Android/Sdk ./gradlew assembleRelease
+JAVA_HOME=/path/to/jbr-21.0.11 ANDROID_HOME=~/Android/Sdk ./gradlew assembleRelease
 ```
 
 Always set `JAVA_HOME` and `ANDROID_HOME` explicitly — the Gradle wrapper won't find them otherwise. Use `--console=plain` for progressive output.
