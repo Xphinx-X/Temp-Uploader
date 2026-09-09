@@ -372,7 +372,16 @@ fun AppNavigation() {
                         ShortNavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (currentDestination?.route != screen.route) {
+                                val isOnSubPage = currentDestination?.route == "settings/appearance" ||
+                                        currentDestination?.route == "settings/providers"
+                                if (isOnSubPage) {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                } else if (currentDestination?.route != screen.route) {
                                     navController.navigate(screen.route) {
                                         popUpTo(navController.graph.findStartDestination().id) {
                                             saveState = true
