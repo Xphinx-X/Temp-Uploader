@@ -2,11 +2,9 @@
 
 A fast, anonymous file uploader for Android that supports multiple free file hosting services simultaneously.
 
-## Screenshots
-
-| Home | History | Appearance |
-|:---:|:---:|:---:|
-| ![Home](assets/screenshots/HomePage.jpg) | ![History](assets/screenshots/HistoryPage.jpg) | ![Appearance](assets/screenshots/AppearancePage.jpg) |
+<p align="center">
+  <img src="assets/screenshots/GithubShowcase.png" alt="Tempload Showcase" />
+</p>
 
 ## Features
 
