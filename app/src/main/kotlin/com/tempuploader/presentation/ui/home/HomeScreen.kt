@@ -143,8 +143,7 @@ fun HomeScreen(
                     isUploading = state.isUploading,
                     selectedCount = state.selectedHosts.size,
                     hasFile = state.fileName.isNotEmpty(),
-                    progress = if (state.uploadProgress.isEmpty()) 0f
-                    else state.uploadProgress.values.average().toFloat(),
+                    progress = overallProgress(state),
                     onClick = { viewModel.onEvent(HomeEvent.Upload) }
                 )
             }
@@ -442,6 +441,17 @@ private fun DetailRow(label: String, value: String) {
             fontWeight = FontWeight.Medium
         )
     }
+}
+
+/**
+ * Uploads run one host at a time, so each finished host counts as 1 and the
+ * running one contributes its own fraction. That keeps the reported progress
+ * moving through the whole job instead of restarting per host.
+ */
+private fun overallProgress(state: HomeUiState): Float {
+    if (state.selectedHosts.isEmpty()) return 0f
+    val done = state.uploadProgress.values.sum()
+    return (done / state.selectedHosts.size).coerceIn(0f, 1f)
 }
 
 @Composable

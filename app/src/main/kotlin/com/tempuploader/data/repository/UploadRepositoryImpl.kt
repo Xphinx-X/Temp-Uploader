@@ -5,6 +5,7 @@ import com.tempuploader.data.local.UploadHistoryEntity
 import com.tempuploader.data.remote.FileUploader
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import com.tempuploader.domain.repository.UploadRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -16,16 +17,14 @@ class UploadRepositoryImpl @Inject constructor(
 ) : UploadRepository {
 
     override suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         host: Host,
         onProgress: (Float) -> Unit
     ): Result<UploadResult> {
         val uploader = uploaders[host]
             ?: return Result.failure(Exception("Unsupported host: ${host.name}"))
 
-        val result = uploader.upload(fileBytes, fileName, mimeType, onProgress)
+        val result = uploader.upload(source, onProgress)
         result.getOrNull()?.let { uploadResult ->
             dao.insert(
                 UploadHistoryEntity(

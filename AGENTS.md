@@ -56,7 +56,9 @@ Do not downgrade these without verifying compatibility. AGP 9.x requires Gradle 
 ## Gotchas
 
 - **No tests exist.** Zero unit or instrumented tests.
-- **Full file read into memory**: `FileUtils.readFileBytes()` loads entire file as `ByteArray`. Large files can OOM.
+- **Streaming uploads**: uploads stream from the content URI through `domain/model/UploadSource.kt` (`UriUploadSource` opens a fresh `InputStream` per host). Never add a `readBytes()` path — that caused OOM crashes on files over ~100 MB.
+- **Upload progress**: each uploader calls `trackUploadProgress(onProgress)` (Ktor `onUpload`), which reports real 0–100% progress. It requires a known part size; `appendFilePart(source)` supplies it via `ChannelProvider`.
+- **Tmpfiles filename rules**: `appendFilePart(..., asciiOnlyName = true)` is used for Tmpfiles. Its API returns `422 Invalid file extension.` for names with non-ASCII/invisible characters, full-width punctuation, no extension, or an extension longer than 5 chars. `safeUploadFileName()` sanitises accordingly and falls back to a MIME-derived extension. Other hosts keep the original Unicode name.
 - **Sequential multi-host upload**: Uploads iterate one host at a time, not parallel.
 - **Ktor `expectSuccess = false`**: HTTP errors don't throw; each uploader must check response manually.
 - **AGP 9.x quirks**: No `kotlinOptions` block (removed), `kotlin-android` plugin conflicts with `compose-compiler` — only use `compose-compiler` plugin.

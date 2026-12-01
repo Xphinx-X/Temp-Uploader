@@ -2,13 +2,12 @@ package com.tempuploader.domain.repository
 
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import kotlinx.coroutines.flow.Flow
 
 interface UploadRepository {
     suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         host: Host,
         onProgress: (Float) -> Unit
     ): Result<UploadResult>

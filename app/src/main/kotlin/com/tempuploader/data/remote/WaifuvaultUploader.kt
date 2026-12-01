@@ -2,14 +2,13 @@ package com.tempuploader.data.remote
 
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.Headers
-import io.ktor.http.HttpHeaders
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -21,23 +20,15 @@ class WaifuvaultUploader @Inject constructor(
     override val host = Host.WAIFUVAULT
 
     override suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         onProgress: (Float) -> Unit
     ): Result<UploadResult> {
         return try {
             val response = client.put("https://waifuvault.moe/rest") {
+                trackUploadProgress(onProgress)
                 setBody(MultiPartFormDataContent(
                     formData {
-                        append(
-                            "file",
-                            fileBytes,
-                            Headers.build {
-                                append(HttpHeaders.ContentType, mimeType)
-                                append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                            }
-                        )
+                        appendFilePart(source)
                     }
                 ))
             }
@@ -49,10 +40,10 @@ class WaifuvaultUploader @Inject constructor(
                 onProgress(1f)
                 Result.success(
                     UploadResult(
-                        fileName = fileName,
+                        fileName = source.fileName,
                         host = host,
                         url = responseBody.url,
-                        fileSize = fileBytes.size.toLong()
+                        fileSize = source.size
                     )
                 )
             } else {

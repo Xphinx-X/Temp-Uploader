@@ -2,6 +2,7 @@ package com.tempuploader.data.remote
 
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -9,8 +10,6 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.Headers
-import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -23,13 +22,11 @@ class VikingFileUploader @Inject constructor(
     override val host = Host.VIKINGFILE
 
     override suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         onProgress: (Float) -> Unit
     ): Result<UploadResult> {
         return try {
-            onProgress(0.1f)
+            onProgress(0.05f)
 
             val serverResponse = client.get("https://vikingfile.com/api/get-server").bodyAsText()
             val serverUrl = Json.parseToJsonElement(serverResponse)
@@ -38,19 +35,14 @@ class VikingFileUploader @Inject constructor(
                 ?.content
                 ?: return Result.failure(Exception("Failed to get upload server"))
 
-            onProgress(0.2f)
-
             val response = client.post(serverUrl) {
+                trackUploadProgress { progress ->
+                    // Reserve the last 5% for the server's response processing.
+                    onProgress(0.05f + progress * 0.95f)
+                }
                 setBody(MultiPartFormDataContent(
                     formData {
-                        append(
-                            "file",
-                            fileBytes,
-                            Headers.build {
-                                append(HttpHeaders.ContentType, mimeType)
-                                append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                            }
-                        )
+                        appendFilePart(source)
                         append("user", "")
                     }
                 ))
@@ -66,7 +58,7 @@ class VikingFileUploader @Inject constructor(
                 onProgress(1f)
                 Result.success(
                     UploadResult(
-                        fileName = fileName,
+                        fileName = source.fileName,
                         host = host,
                         url = url,
                         fileSize = size

@@ -2,6 +2,7 @@ package com.tempuploader.data.remote
 
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -9,7 +10,6 @@ import io.ktor.client.request.headers
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -21,26 +21,18 @@ class GofileUploader @Inject constructor(
     override val host = Host.GOFILE
 
     override suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         onProgress: (Float) -> Unit
     ): Result<UploadResult> {
         return try {
             val response = client.post("https://upload.gofile.io/uploadfile") {
+                trackUploadProgress(onProgress)
                 headers {
                     append(HttpHeaders.Accept, "application/json")
                 }
                 setBody(MultiPartFormDataContent(
                     formData {
-                        append(
-                            "file",
-                            fileBytes,
-                            Headers.build {
-                                append(HttpHeaders.ContentType, mimeType)
-                                append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                            }
-                        )
+                        appendFilePart(source)
                     }
                 ))
             }
@@ -52,10 +44,10 @@ class GofileUploader @Inject constructor(
                 onProgress(1f)
                 Result.success(
                     UploadResult(
-                        fileName = fileName,
+                        fileName = source.fileName,
                         host = host,
                         url = responseBody.data?.downloadPage ?: "",
-                        fileSize = fileBytes.size.toLong()
+                        fileSize = source.size
                     )
                 )
             } else {

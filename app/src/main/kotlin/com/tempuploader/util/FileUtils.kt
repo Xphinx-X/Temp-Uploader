@@ -6,14 +6,16 @@ import android.provider.OpenableColumns
 
 object FileUtils {
     fun getFileName(context: Context, uri: Uri): String {
-        var name = "unknown"
+        var name: String? = null
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (cursor.moveToFirst() && nameIndex >= 0) {
                 name = cursor.getString(nameIndex)
             }
         }
-        return name
+        return name?.takeIf { it.isNotBlank() }
+            ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+            ?: "file"
     }
 
     fun getFileSize(context: Context, uri: Uri): Long {
@@ -29,11 +31,6 @@ object FileUtils {
 
     fun getMimeType(context: Context, uri: Uri): String {
         return context.contentResolver.getType(uri) ?: "application/octet-stream"
-    }
-
-    fun readFileBytes(context: Context, uri: Uri): ByteArray {
-        return context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw Exception("Cannot read file")
     }
 
     fun formatFileSize(bytes: Long): String {

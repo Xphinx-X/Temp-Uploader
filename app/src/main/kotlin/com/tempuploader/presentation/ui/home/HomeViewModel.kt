@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.tempuploader.data.source.UriUploadSource
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
 import com.tempuploader.domain.repository.UploadRepository
@@ -79,18 +80,33 @@ class HomeViewModel @Inject constructor(
             }
 
             val context = application
-            val fileBytes = FileUtils.readFileBytes(context, uri)
+            val source = UriUploadSource(
+                context = context,
+                uri = uri,
+                fileName = currentState.fileName,
+                mimeType = currentState.mimeType,
+                size = currentState.fileSize
+            )
             val results = mutableListOf<CompletedUpload>()
 
             for (host in currentState.selectedHosts) {
+                if (source.size > 0L && source.size > host.maxFileSizeBytes) {
+                    results.add(
+                        CompletedUpload(
+                            host = host,
+                            url = "File exceeds ${host.maxFileSizeMB} MB limit",
+                            success = false
+                        )
+                    )
+                    continue
+                }
+
                 _state.update {
                     it.copy(uploadProgress = it.uploadProgress + (host to 0f))
                 }
 
                 val result = uploadRepository.upload(
-                    fileBytes = fileBytes,
-                    fileName = currentState.fileName,
-                    mimeType = currentState.mimeType,
+                    source = source,
                     host = host,
                     onProgress = { progress ->
                         _state.update {

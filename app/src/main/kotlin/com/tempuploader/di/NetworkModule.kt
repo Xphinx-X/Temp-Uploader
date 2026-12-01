@@ -40,8 +40,10 @@ object NetworkModule {
             engine {
                 config {
                     connectTimeout(30, TimeUnit.SECONDS)
-                    readTimeout(120, TimeUnit.SECONDS)
-                    writeTimeout(120, TimeUnit.SECONDS)
+                    // Large uploads can spend a while streaming and waiting for the
+                    // host to process and respond; these are per-operation stalls.
+                    readTimeout(300, TimeUnit.SECONDS)
+                    writeTimeout(300, TimeUnit.SECONDS)
                 }
             }
             install(ContentNegotiation) {

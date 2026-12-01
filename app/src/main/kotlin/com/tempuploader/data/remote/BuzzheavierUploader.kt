@@ -2,6 +2,7 @@ package com.tempuploader.data.remote
 
 import com.tempuploader.domain.model.Host
 import com.tempuploader.domain.model.UploadResult
+import com.tempuploader.domain.model.UploadSource
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -9,10 +10,7 @@ import io.ktor.client.request.headers
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
-import io.ktor.http.withCharset
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -24,26 +22,18 @@ class BuzzheavierUploader @Inject constructor(
     override val host = Host.BUZZHEAVIER
 
     override suspend fun upload(
-        fileBytes: ByteArray,
-        fileName: String,
-        mimeType: String,
+        source: UploadSource,
         onProgress: (Float) -> Unit
     ): Result<UploadResult> {
         return try {
-            val response = client.put("https://w.buzzheavier.com/$fileName") {
+            val response = client.put("https://w.buzzheavier.com/${source.fileName}") {
+                trackUploadProgress(onProgress)
                 headers {
-                    append(HttpHeaders.ContentType, mimeType)
+                    append(HttpHeaders.ContentType, source.mimeType)
                 }
                 setBody(MultiPartFormDataContent(
                     formData {
-                        append(
-                            "file",
-                            fileBytes,
-                            Headers.build {
-                                append(HttpHeaders.ContentType, mimeType)
-                                append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                            }
-                        )
+                        appendFilePart(source)
                     }
                 ))
             }
@@ -57,10 +47,10 @@ class BuzzheavierUploader @Inject constructor(
                     onProgress(1f)
                     return Result.success(
                         UploadResult(
-                            fileName = fileName,
+                            fileName = source.fileName,
                             host = host,
                             url = "https://buzzheavier.com/${responseBody.data.id}",
-                            fileSize = fileBytes.size.toLong()
+                            fileSize = source.size
                         )
                     )
                 }
@@ -73,10 +63,10 @@ class BuzzheavierUploader @Inject constructor(
                     onProgress(1f)
                     return Result.success(
                         UploadResult(
-                            fileName = fileName,
+                            fileName = source.fileName,
                             host = host,
                             url = "https://buzzheavier.com/$id",
-                            fileSize = fileBytes.size.toLong()
+                            fileSize = source.size
                         )
                     )
                 }
